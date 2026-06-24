@@ -1,0 +1,16 @@
+{
+  "name": "beatsdeck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BeatsDeck — a beat-driven TED-style presentation runtime + Playwright renderer for paper talks.",
+  "bin": { "beatsdeck-render": "cli/render.mjs" },
+  "scripts": {
+    "render": "node cli/render.mjs",
+    "render:autosci": "node cli/render.mjs ../talks/autosci/index.html"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.48.2"
+  }
+}

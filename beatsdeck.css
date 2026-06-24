@@ -1,0 +1,68 @@
+/* ============================================================
+   BeatsDeck — shared player structure & chrome (v1)
+   Talk-specific aesthetics live in the talk's own stylesheet.
+   All colors fall back so a deck works without a full palette.
+   ============================================================ */
+
+/* ---------- deck / slides ----------
+   Default (no JS): normal document flow, scrollable, fully readable.
+   body.player-ready (engine active): one absolute slide at a time. */
+.deck{position:relative;z-index:1}
+.slide{
+  min-height:100svh;width:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:84px 64px;position:relative;overflow:hidden
+}
+@media(max-width:900px){.slide{padding:72px 28px}}
+@media(max-width:560px){.slide{padding:70px 20px}}
+
+body.player-ready .deck{position:fixed;inset:0;z-index:1}
+body.player-ready .slide{
+  position:absolute;inset:0;min-height:0;height:100%;
+  overflow-y:auto;visibility:hidden;will-change:transform,opacity
+}
+body.player-ready .slide.is-active{visibility:visible}
+
+/* ---------- transition veil (wipe / fade-through curtain) ---------- */
+.transition-veil{
+  position:fixed;inset:0;z-index:40;pointer-events:none;transform:scaleX(0);transform-origin:left center;
+  background:linear-gradient(100deg,var(--accent,#22d3ee),var(--accent-2,#a855f7));
+  opacity:0
+}
+
+/* ---------- progress bar ---------- */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:rgba(255,255,255,.05)}
+.progress__bar{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan,#22d3ee),var(--violet,#a855f7),var(--emerald,#34d399));box-shadow:0 0 14px rgba(34,211,238,.6)}
+
+/* ---------- side dots ---------- */
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;gap:11px}
+.dots button{
+  width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+  background:transparent;cursor:pointer;padding:0;transition:all .35s cubic-bezier(.22,1,.36,1);position:relative
+}
+.dots button:hover{border-color:#fff;transform:scale(1.2)}
+.dots button.active{background:var(--accent,#22d3ee);border-color:var(--accent,#22d3ee);box-shadow:0 0 12px var(--accent,#22d3ee);transform:scale(1.25)}
+.dots button::after{
+  content:attr(data-label);position:absolute;right:22px;top:50%;transform:translateY(-50%) translateX(6px);
+  white-space:nowrap;font-size:11px;font-family:var(--font-mono,monospace);color:var(--muted,#9aa6c4);
+  background:rgba(10,14,28,.9);border:1px solid var(--line,rgba(255,255,255,.1));padding:4px 9px;border-radius:6px;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s
+}
+.dots button:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
+
+/* ---------- HUD ---------- */
+.hud{position:fixed;left:22px;bottom:18px;z-index:55;font-family:var(--font-mono,monospace);font-size:11px;color:var(--faint,#6b769a)}
+.hud kbd{display:inline-block;padding:1px 6px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:5px;background:rgba(255,255,255,.04);color:var(--muted,#9aa6c4);margin:0 1px}
+@media(max-width:760px){.hud{display:none}.dots{right:10px}.dots button::after{display:none}}
+
+/* ---------- beat initial states (engine reveals them) ---------- */
+body.player-ready [data-beat]{opacity:0}
+body.player-ready [data-split] .char{opacity:0}
+
+/* ---------- record mode: clean frames for capture ---------- */
+body.beatsdeck-record .dots,
+body.beatsdeck-record .hud,
+body.beatsdeck-record .progress{display:none!important}
+body.beatsdeck-record,
+body.beatsdeck-record *{cursor:none!important}
+body.beatsdeck-record [data-ambient]{animation:none!important}
