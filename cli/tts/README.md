@@ -64,7 +64,40 @@ each clip at its beat's offset and sizes the on-screen time to the narration.
 - `COSYVOICE3_VOICE` (an uploaded voice name — upload once via `POST /v1/audio/voices`)
 - `COSYVOICE3_URL` (default `http://127.0.0.1:8092`)
 
+## Reusing narration that already exists — `--tts prerendered`
+
+A deck exported from **beatsdeck-chat** was narrated while it was being written, so
+its clips and their exact durations are already on disk. `prerendered` reads them
+instead of synthesizing anything, which needs no server, no GPU and no network —
+and gives the mp4 the same voice the deck plays in the browser.
+
+```bash
+# the export folder is a talk directory: drop it in and render
+cp -r ../beatsdeck-chat/decks/<slug>/export talks/<slug>
+node cli/render.mjs talks/<slug>/index.html --tts prerendered
+```
+
+It reads `narration.json` beside `index.html`:
+
+```json
+{ "meta": { "voice": { "provider": "gemini", "voice": "Kore" } },
+  "beats": [ { "beat": "enter-results",
+               "text": "…what is said over this beat…",
+               "clip": "audio/enter-results.8e486bfe.wav",
+               "duration": 12.811 } ] }
+```
+
+`duration` is in seconds and is used as-is (probed with ffmpeg if absent), so the
+on-screen time of a beat is the true length of its clip. Point it elsewhere with
+`BEATSDECK_NARRATION=/path/to/narration.json`.
+
+Two things it will tell you rather than paper over: a beat with no usable clip is
+held silent at its estimated length and named in the summary, and a beat whose
+`text` no longer matches the transcript is reported — that means the captions and
+the voice would disagree, which nothing further down the pipeline can detect.
+
 ## Notes
+- `--tts prerendered` needs no server either — it only reuses clips, it never makes them.
 - RTX 50-series (Blackwell, sm_120) needs torch ≥ 2.8 + cu128 — handled by the install.
 - WSL2 forwards `localhost`, so the Windows renderer reaches the WSL server at `127.0.0.1:<port>`.
 - `--tts stub` (default) needs none of this — silent clips for layout/timing tests.
